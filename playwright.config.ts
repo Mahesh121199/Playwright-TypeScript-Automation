@@ -62,7 +62,7 @@ export default defineConfig({
   {
    name: 'Admin', 
 
-   //testMatch: 'storage.spec.ts',
+   testMatch: 'storage.spec.ts',
     testIgnore: 'admin.setup.ts', 
    // dependencies: ['admin-setup'],
     use: {
@@ -90,7 +90,7 @@ export default defineConfig({
  {
     
      name: 'chromium',
-     testIgnore: ['admin.setup.ts', 'managerstorage.spec.ts', 'manager.setup.ts'],
+     testIgnore: ['admin.setup.ts', 'storage.spec.ts', 'managerstorage.spec.ts', 'manager.setup.ts'],
      use: {
        ...devices['Desktop Chrome'],
        headless: isCI ? true : false,
