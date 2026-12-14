@@ -62,7 +62,7 @@ export default defineConfig({
   {
    name: 'Admin', 
 
-   testMatch: 'storage.spec.ts',
+   //testMatch: 'storage.spec.ts',
     testIgnore: 'admin.setup.ts', 
    // dependencies: ['admin-setup'],
     use: {
