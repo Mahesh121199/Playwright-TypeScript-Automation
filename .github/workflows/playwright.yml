@@ -9,8 +9,8 @@ on:
         required: true
         type: choice
         options:
-          - tests/login.spec.ts
-          - tests/storage.spec.ts
+          - tests/Roles/login.spec.ts
+          - tests/Roles/storage.spec.ts
 
 jobs:
   playwright-test:
