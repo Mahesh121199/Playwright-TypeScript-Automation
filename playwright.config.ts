@@ -62,13 +62,13 @@ export default defineConfig({
   {
    name: 'Admin', 
 
-   testMatch: 'storage.spec.ts',
+    testMatch: 'storage.spec.ts',
     testIgnore: 'admin.setup.ts', 
-   // dependencies: ['admin-setup'],
+    dependencies: ['admin-setup'],
     use: {
       ...devices['Desktop Chrome'],
       headless: isCI ? true : false,
-      // storageState: 'Users/.auth/Admin.json',
+      storageState: 'Users/.auth/Admin.json',
       
     },
 
