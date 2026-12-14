@@ -1,0 +1,25 @@
+{
+  "name": "automation-playwright",
+  "version": "1.0.0",
+  "description": "Playwright end-to-end test framework",
+  "main": "runner.cjs",
+  "scripts": {
+    "test": "node runner.cjs",
+    "test:headed": "node runner.cjs --headed",
+    "test:ui": "node runner.cjs --ui",
+    "test:debug": "node runner.cjs --debug",
+    "test:chromium": "node runner.cjs --project=chromium",
+    "report": "playwright show-report",
+    "typecheck": "tsc --noEmit"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "devDependencies": {
+    "@playwright/test": "^1.64.1",
+    "@types/node": "^26.6.5",
+    "dotenv": "^16.4.7",
+    "typescript": "^5.9.3"
+  }
+}
