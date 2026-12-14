@@ -18,7 +18,7 @@ test('opens a new window', async ({ login }) => {
 
 //import {test, expect} from '@playwright/test';
 
-test('opens a new window', async ({ page }) => {
+test('checks the OrangeHRM login page title', async ({ page }) => {
   await page.goto('https://opensource-demo.orangehrmlive.com/web/index.php/auth/login');
   await page.waitForTimeout(5000);
  await expect(page).toHaveTitle('OrangeHRM');

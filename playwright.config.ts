@@ -67,7 +67,7 @@ export default defineConfig({
    // dependencies: ['admin-setup'],
     use: {
       ...devices['Desktop Chrome'],
-      headless: false,
+      headless: isCI ? true : false,
       storageState: 'Users/.auth/Admin.json',
       
     },
@@ -82,7 +82,7 @@ export default defineConfig({
    // dependencies: ['manager-setup'],
     use: {
       ...devices['Desktop Chrome'],
-      headless: false,
+      headless: isCI ? true : false,
       storageState: 'Users/.auth/Manager.json',
       
     }
@@ -90,11 +90,11 @@ export default defineConfig({
  {
     
      name: 'chromium',
-     testIgnore: ['admin.setup.ts',  'managerstorage.spec.ts', 'manager.setup.ts'],
+     testIgnore: ['admin.setup.ts', 'manager.setup.ts'],
      use: {
        ...devices['Desktop Chrome'],
-       headless: false,
-       launchOptions: { slowMo: 2000 },
+       headless: isCI ? true : false,
+       launchOptions: { slowMo: isCI ? 0 : 2000 },
      },
 
 

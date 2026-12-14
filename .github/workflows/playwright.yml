@@ -1,19 +1,74 @@
-
-name: Run Selected Playwright Test
+name: Run Playwright Tests
 
 on:
+  push:
+  pull_request:
   workflow_dispatch:
     inputs:
       test_file:
-        description: Select the test to execute
+        description: Test file to run separately
         required: true
         type: choice
         options:
-          - tests/Roles/login.spec.ts
+          - all
+          - tests/MultiTabHandling/testdemo.spec.ts
+          - tests/MultiTabHandling/mytest.spec.ts
+          - tests/MultiTabHandling/CapG.spec.ts
           - tests/Roles/storage.spec.ts
+          - tests/Roles/managerstorage.spec.ts
 
 jobs:
-  playwright-test:
+  separate-tests:
+    name: Run ${{ matrix.test_file }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        test_file:
+          - tests/MultiTabHandling/testdemo.spec.ts
+          - tests/MultiTabHandling/mytest.spec.ts
+          - tests/MultiTabHandling/CapG.spec.ts
+          - tests/Roles/storage.spec.ts
+          - tests/Roles/managerstorage.spec.ts
+
+    steps:
+      - name: Skip files not selected by manual run
+        if: github.event_name == 'workflow_dispatch' && inputs.test_file != 'all' && inputs.test_file != matrix.test_file
+        run: echo "Skipping ${{ matrix.test_file }}"
+
+      - name: Checkout code
+        if: github.event_name != 'workflow_dispatch' || inputs.test_file == 'all' || inputs.test_file == matrix.test_file
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        if: github.event_name != 'workflow_dispatch' || inputs.test_file == 'all' || inputs.test_file == matrix.test_file
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        if: github.event_name != 'workflow_dispatch' || inputs.test_file == 'all' || inputs.test_file == matrix.test_file
+        run: npm ci
+
+      - name: Install Playwright Chromium
+        if: github.event_name != 'workflow_dispatch' || inputs.test_file == 'all' || inputs.test_file == matrix.test_file
+        run: npx playwright install --with-deps chromium
+
+      - name: Run individual test
+        if: github.event_name != 'workflow_dispatch' || inputs.test_file == 'all' || inputs.test_file == matrix.test_file
+        run: npx playwright test "${{ matrix.test_file }}" --project=chromium --reporter=html
+
+      - name: Upload individual report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: report-${{ strategy.job-index }}
+          path: playwright-report/
+          if-no-files-found: ignore
+
+  combined-test:
+    name: Run all Chromium tests together
     runs-on: ubuntu-latest
 
     steps:
@@ -32,15 +87,13 @@ jobs:
       - name: Install Playwright Chromium
         run: npx playwright install --with-deps chromium
 
-      - name: Execute selected test
-        env:
-          TEST_FILE: ${{ inputs.test_file }}
-        run: npx playwright test "$TEST_FILE" --reporter=html
+      - name: Run all Chromium tests
+        run: npx playwright test --project=chromium --reporter=html
 
-      - name: Upload Playwright report
+      - name: Upload combined report
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: playwright-report
+          name: playwright-report-combined
           path: playwright-report/
           if-no-files-found: ignore
