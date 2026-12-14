@@ -24,12 +24,17 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        test_file:
-          - tests/MultiTabHandling/testdemo.spec.ts
-          - tests/MultiTabHandling/mytest.spec.ts
-          - tests/MultiTabHandling/CapG.spec.ts
-          - tests/Roles/storage.spec.ts
-          - tests/Roles/managerstorage.spec.ts
+        include:
+          - test_file: tests/MultiTabHandling/testdemo.spec.ts
+            project: chromium
+          - test_file: tests/MultiTabHandling/mytest.spec.ts
+            project: chromium
+          - test_file: tests/MultiTabHandling/CapG.spec.ts
+            project: chromium
+          - test_file: tests/Roles/storage.spec.ts
+            project: Admin
+          - test_file: tests/Roles/managerstorage.spec.ts
+            project: Manager
 
     steps:
       - name: Skip files not selected by manual run
@@ -57,7 +62,7 @@ jobs:
 
       - name: Run individual test
         if: github.event_name != 'workflow_dispatch' || inputs.test_file == 'all' || inputs.test_file == matrix.test_file
-        run: npx playwright test "${{ matrix.test_file }}" --project=chromium --reporter=html
+        run: npx playwright test "${{ matrix.test_file }}" --project=${{ matrix.project }} --reporter=html
 
       - name: Upload individual report
         if: always()
@@ -87,8 +92,8 @@ jobs:
       - name: Install Playwright Chromium
         run: npx playwright install --with-deps chromium
 
-      - name: Run all Chromium tests
-        run: npx playwright test --project=chromium --reporter=html
+      - name: Run all tests across configured projects
+        run: npx playwright test --reporter=html
 
       - name: Upload combined report
         if: always()
