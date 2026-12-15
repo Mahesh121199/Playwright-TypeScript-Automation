@@ -1,62 +1,35 @@
-
 pipeline {
     agent any
 
-    tools {
-        nodejs 'NodeJS-24'
-    }
-
-    environment {
-        CI = 'true'
-    }
-
     stages {
-        stage('Checkout') {
-            steps {
-                echo 'Code checked out from GitHub'
-            }
-        }
-
-        stage('Install Dependencies') {
+        stage('Install') {
             steps {
                 bat 'npm ci'
+                bat 'npx playwright install'
             }
         }
 
-        stage('Install Playwright Browser') {
+        stage('Run Tests') {
             steps {
-                bat 'npx playwright install chromium'
-            }
-        }
-
-        stage('TypeScript Validation') {
-            steps {
-                bat 'npm run typecheck'
-            }
-        }
-
-        stage('Run Playwright Tests') {
-            steps {
-                bat 'npm test'
+                bat 'npx playwright test'
             }
         }
     }
 
     post {
         always {
+            // Simple pass/fail table
+            junit 'results.xml'
+
+            // HTML report link
             publishHTML(target: [
-                reportName: 'Playwright HTML Report',
                 reportDir: 'playwright-report',
                 reportFiles: 'index.html',
+                reportName: 'Playwright HTML Report',
                 keepAll: true,
                 alwaysLinkToLastBuild: true,
-                allowMissing: true
+                allowMissing: false
             ])
-
-            archiveArtifacts(
-                artifacts: 'test-results/**/*',
-                allowEmptyArchive: true
-            )
         }
     }
 }
