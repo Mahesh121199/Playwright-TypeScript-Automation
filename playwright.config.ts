@@ -28,9 +28,17 @@ export default defineConfig({
   expect: {
     timeout: 5_000,
   },
-  reporter: isCI
-    ? [['github'], ['html', { outputFolder: 'playwright-report', open: 'never' }]]
-    : [['list'], ['html', { outputFolder: 'playwright-report', open: 'never' }]],
+  reporter: 
+    //isCI
+   // ? [['github'], ['html', { outputFolder: 'playwright-report', open: 'never' }]]
+   // : [['list'], ['html', { outputFolder: 'playwright-report', open: 'never' }]],
+[
+  ['list'],
+  ['html', { outputFolder: 'playwright-report', open: 'never' }],
+  ['junit', { outputFile: 'results.xml' }],
+],
+
+    
   outputDir: 'test-results',
   use: {
     baseURL: process.env.BASE_URL ?? 'https://www.saucedemo.com',
